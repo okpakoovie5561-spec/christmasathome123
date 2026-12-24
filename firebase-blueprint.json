@@ -1,0 +1,523 @@
+{
+  "entities": {
+    "FamilyMember": {
+      "title": "FamilyMember",
+      "description": "One of the five Okpako family member slots and its linked Firebase Auth UID (no PII).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "enum": ["mummy", "daddy", "ovie", "efe", "fejiro"],
+          "maxLength": 10,
+          "pattern": "^(mummy|daddy|ovie|efe|fejiro)$"
+        },
+        "name": {
+          "type": "string",
+          "enum": ["Mummy", "Daddy", "Ovie", "Efe", "Fejiro"],
+          "maxLength": 20
+        },
+        "photoPath": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "sortOrder": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "name", "photoPath", "ownerUid", "sortOrder", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private authenticated user profile containing email (PII) and linked family member ID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "memberId": {
+          "type": "string",
+          "enum": ["", "mummy", "daddy", "ovie", "efe", "fejiro"],
+          "maxLength": 10
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "memberId", "createdAt", "updatedAt"]
+    },
+    "Question": {
+      "title": "Question",
+      "description": "Admin-managed family Christmas questionnaire item.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["text", "single", "multi", "member"]
+        },
+        "options": {
+          "type": "array",
+          "description": "Up to 10 selectable options for single/multi questions."
+        },
+        "sortOrder": {
+          "type": "number"
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "prompt", "kind", "options", "sortOrder", "isActive", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Response": {
+      "title": "Response",
+      "description": "A family member's persisted answer to a questionnaire item.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "questionId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "memberId": {
+          "type": "string",
+          "enum": ["mummy", "daddy", "ovie", "efe", "fejiro"],
+          "maxLength": 10
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "textValue": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "selectedOptions": {
+          "type": "array",
+          "description": "Up to 10 selected option strings."
+        },
+        "selectedMemberId": {
+          "type": "string",
+          "enum": ["", "mummy", "daddy", "ovie", "efe", "fejiro"],
+          "maxLength": 10
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "questionId", "memberId", "ownerUid", "textValue", "selectedOptions", "selectedMemberId", "createdAt", "updatedAt"]
+    },
+    "VotingCategory": {
+      "title": "VotingCategory",
+      "description": "Admin-managed live family voting category.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "sortOrder": {
+          "type": "number"
+        },
+        "isOpen": {
+          "type": "boolean"
+        },
+        "isRevealed": {
+          "type": "boolean"
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "title", "sortOrder", "isOpen", "isRevealed", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Vote": {
+      "title": "Vote",
+      "description": "A family member's vote for one of the five family members in a voting category.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "categoryId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "voterMemberId": {
+          "type": "string",
+          "enum": ["mummy", "daddy", "ovie", "efe", "fejiro"],
+          "maxLength": 10
+        },
+        "voterUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "nomineeMemberId": {
+          "type": "string",
+          "enum": ["mummy", "daddy", "ovie", "efe", "fejiro"],
+          "maxLength": 10
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "categoryId", "voterMemberId", "voterUid", "nomineeMemberId", "createdAt", "updatedAt"]
+    },
+    "Presence": {
+      "title": "Presence",
+      "description": "Real-time presence state for a family member (no PII).",
+      "type": "object",
+      "properties": {
+        "memberId": {
+          "type": "string",
+          "enum": ["mummy", "daddy", "ovie", "efe", "fejiro"],
+          "maxLength": 10
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "view": {
+          "type": "string",
+          "enum": ["opening", "family", "questionnaire", "voting", "wrapped", "watch", "setup"],
+          "maxLength": 20
+        },
+        "isOnline": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["memberId", "ownerUid", "view", "isOnline", "updatedAt"]
+    },
+    "LiveSession": {
+      "title": "LiveSession",
+      "description": "Real-time Wrapped presentation sync state controlled by the admin host.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "enum": ["live"],
+          "maxLength": 10
+        },
+        "wrappedUnlocked": {
+          "type": "boolean"
+        },
+        "currentSlideIndex": {
+          "type": "number"
+        },
+        "isSyncActive": {
+          "type": "boolean"
+        },
+        "hostUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "wrappedUnlocked", "currentSlideIndex", "isSyncActive", "hostUid", "updatedAt"]
+    },
+    "Opinion": {
+      "title": "Opinion",
+      "description": "A family member's persisted answer to one of the 11 Your opinion questions about another family member.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "respondentMemberId": {
+          "type": "string",
+          "enum": ["mummy", "daddy", "ovie", "efe", "fejiro"],
+          "maxLength": 10
+        },
+        "respondentUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "targetMemberId": {
+          "type": "string",
+          "enum": ["mummy", "daddy", "ovie", "efe", "fejiro"],
+          "maxLength": 10
+        },
+        "questionId": {
+          "type": "string",
+          "enum": ["q1", "q2", "q3", "q4", "q5", "q6", "q7", "q8", "q9", "q10", "q11"],
+          "maxLength": 6
+        },
+        "textValue": {
+          "type": "string",
+          "maxLength": 1400
+        },
+        "numberValue": {
+          "type": "string",
+          "maxLength": 12,
+          "pattern": "^[0-9]*$"
+        },
+        "appId": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "rankingOrder": {
+          "type": "array",
+          "description": "Ordered unique family member IDs (up to 5: first through fifth). Incomplete arrays use empty strings for unassigned slots."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "respondentMemberId",
+        "respondentUid",
+        "targetMemberId",
+        "questionId",
+        "textValue",
+        "numberValue",
+        "appId",
+        "rankingOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WatchRoom": {
+      "title": "WatchRoom",
+      "description": "Shared authoritative Watch Together room state persisting across reconnections.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "enum": ["main"],
+          "maxLength": 10
+        },
+        "phase": {
+          "type": "string",
+          "enum": ["waiting", "voting", "presenting", "not_ready", "finished"],
+          "maxLength": 20
+        },
+        "round": {
+          "type": "number"
+        },
+        "candidates": {
+          "type": "array",
+          "description": "Up to 5 eligible family member IDs for the active voting round."
+        },
+        "selectedMemberId": {
+          "type": "string",
+          "enum": ["", "mummy", "daddy", "ovie", "efe", "fejiro"],
+          "maxLength": 10
+        },
+        "slideIndex": {
+          "type": "number"
+        },
+        "slideOrder": {
+          "type": "array",
+          "description": "Deterministic ordered slide IDs (max 64) so every device shows the exact same sequence."
+        },
+        "revision": {
+          "type": "number"
+        },
+        "lastActorMemberId": {
+          "type": "string",
+          "enum": ["", "mummy", "daddy", "ovie", "efe", "fejiro"],
+          "maxLength": 10
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "phase",
+        "round",
+        "candidates",
+        "selectedMemberId",
+        "slideIndex",
+        "slideOrder",
+        "revision",
+        "lastActorMemberId",
+        "updatedAt"
+      ]
+    },
+    "WatchVote": {
+      "title": "WatchVote",
+      "description": "One family member's vote for whose Wrapped to watch in a Watch Together round.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "round": {
+          "type": "number"
+        },
+        "voterMemberId": {
+          "type": "string",
+          "enum": ["mummy", "daddy", "ovie", "efe", "fejiro"],
+          "maxLength": 10
+        },
+        "voterUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "candidateMemberId": {
+          "type": "string",
+          "enum": ["mummy", "daddy", "ovie", "efe", "fejiro"],
+          "maxLength": 10
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "round",
+        "voterMemberId",
+        "voterUid",
+        "candidateMemberId",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/familyMembers/{memberId}": {
+      "schema": { "$ref": "#/entities/FamilyMember" },
+      "description": "Exactly five family member identity slots (mummy, daddy, ovie, efe, fejiro)."
+    },
+    "/userProfiles/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private PII profile per Firebase Auth UID with linked family memberId."
+    },
+    "/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/Question" },
+      "description": "Admin-managed Christmas questionnaire items."
+    },
+    "/responses/{responseId}": {
+      "schema": { "$ref": "#/entities/Response" },
+      "description": "Family member answers keyed deterministically as {questionId}_{memberId}."
+    },
+    "/votingCategories/{categoryId}": {
+      "schema": { "$ref": "#/entities/VotingCategory" },
+      "description": "Admin-managed live family voting categories."
+    },
+    "/votes/{voteId}": {
+      "schema": { "$ref": "#/entities/Vote" },
+      "description": "Live family votes keyed deterministically as {categoryId}_{voterMemberId}."
+    },
+    "/presence/{memberId}": {
+      "schema": { "$ref": "#/entities/Presence" },
+      "description": "Live online status per family member slot."
+    },
+    "/session/{sessionId}": {
+      "schema": { "$ref": "#/entities/LiveSession" },
+      "description": "Live Wrapped playback sync state (single doc id: live)."
+    },
+    "/opinions/{opinionId}": {
+      "schema": { "$ref": "#/entities/Opinion" },
+      "description": "Per-(respondent, target, question) opinion answers keyed deterministically as {respondent}_{target}_{questionId}."
+    },
+    "/watchRoom/{roomId}": {
+      "schema": { "$ref": "#/entities/WatchRoom" },
+      "description": "Shared Watch Together room state (single doc id: main)."
+    },
+    "/watchVotes/{voteId}": {
+      "schema": { "$ref": "#/entities/WatchVote" },
+      "description": "Watch Together votes keyed deterministically as r{round}_{voterMemberId}."
+    }
+  }
+}

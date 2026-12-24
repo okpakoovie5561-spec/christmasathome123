@@ -1,0 +1,6 @@
+{
+  "name": "Christmas at the okpakos",
+  "description": "Christmas at the okpakos",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
